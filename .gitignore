@@ -1,0 +1,23 @@
+# Personal photos, camera profiles and local recipe collections
+local-data/
+*.[Rr][Aa][Ff]
+*.[Ff][Pp][0-9]
+*.[Ff][Pp][0-9].bak
+*.[Xx][Mm][Pp]
+*.sqlite*
+*.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Development and build output
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+Thumbs.db
