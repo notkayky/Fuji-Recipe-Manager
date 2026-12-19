@@ -2,9 +2,13 @@
 
 An independent desktop app in planning for importing film simulation recipes into FUJIFILM X RAW STUDIO in batches.
 
+## Camera testing
+
+I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. I’ll verify additional camera models individually as development progresses.
+
 ## First milestone
 
-Use the X-T5 to test the first import, then verify additional camera models individually. The intended workflow is to select recipes, review any unsupported settings, and install compatible user profiles without overwriting existing ones.
+The first version will let you select recipes, review any unsupported settings, and install compatible user profiles without overwriting existing ones.
 
 This repository currently contains project setup only. No importer is available yet.
 
