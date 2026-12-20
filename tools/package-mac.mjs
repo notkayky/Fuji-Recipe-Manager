@@ -6,16 +6,16 @@ if (process.platform !== 'darwin') throw Error('Run the macOS packager on a Mac.
 const [out] = await packager({
   dir: '.',
   out: 'release',
-  name: 'Kaychrome',
+  name: 'Fuji Recipe Manager',
   platform: 'darwin',
   arch: process.arch,
-  appBundleId: 'io.github.notkayky.kaychrome',
+  appBundleId: 'io.github.notkayky.fuji-recipe-manager',
   appCategoryType: 'public.app-category.photography',
-  icon: 'release/Kaychrome.icns',
+  icon: 'release/Fuji Recipe Manager.icns',
   asar: true,
   ignore: [/^\/(?!dist(?:\/|$)|desktop(?:\/|$)|package\.json$|node_modules(?:\/|$))/],
 })
-const bundle = join(out, 'Kaychrome.app')
+const bundle = join(out, 'Fuji Recipe Manager.app')
 // Ad hoc signatures allow native testing. This is not a Developer ID signature.
 execFileSync('codesign', ['--force', '--deep', '--sign', '-', bundle], { stdio: 'inherit' })
 execFileSync('codesign', ['--verify', '--strict', '--deep', bundle], { stdio: 'inherit' })

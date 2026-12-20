@@ -8,10 +8,10 @@ header.writeUInt16LE(1, 10)
 header.writeUInt16LE(32, 12)
 header.writeUInt32LE(png.length, 14)
 header.writeUInt32LE(22, 18)
-fs.writeFileSync('public/kaychrome.ico', Buffer.concat([header, png]))
+fs.writeFileSync('public/fuji-recipe-manager.ico', Buffer.concat([header, png]))
 if (process.platform === 'darwin') {
   const { execFileSync } = await import('node:child_process')
-  const dir = 'release/Kaychrome.iconset'
+  const dir = 'release/Fuji Recipe Manager.iconset'
   fs.mkdirSync(dir, { recursive: true })
   const svg = fs.readFileSync('public/mark.svg')
   for (const size of [16, 32, 128, 256, 512]) {
@@ -23,5 +23,5 @@ if (process.platform === 'darwin') {
       )
     }
   }
-  execFileSync('iconutil', ['-c', 'icns', '-o', 'release/Kaychrome.icns', dir])
+  execFileSync('iconutil', ['-c', 'icns', '-o', 'release/Fuji Recipe Manager.icns', dir])
 }

@@ -40,7 +40,7 @@ export function Cover({ r }) {
     <div aria-hidden className="filmArt" style={{ '--tone': ink, '--paper': paper, '--stripe': accent }}>
       <div className="boxArt">
         <div className="boxHeader">
-          <Aperture /> KAYCHROME <b>135 / 36</b>
+          <Aperture /> FRM <b>135 / 36</b>
         </div>
         <div className="boxName">{r.name || 'Custom recipe'}</div>
         <div className="filmStripe" />

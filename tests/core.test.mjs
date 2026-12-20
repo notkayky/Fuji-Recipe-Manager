@@ -95,9 +95,9 @@ test('reject unknown formats, unsafe names and wrong model', () => {
   )
 })
 test('discover and install a new file without changing existing files', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaychrome-test-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fuji-recipe-manager-test-'))
   const sample = path.join(dir, 'reference.FP1')
-  const output = path.join(dir, 'Kaychrome - Local 100.FP1')
+  const output = path.join(dir, 'FRM - Local 100.FP1')
   t.after(() => {
     for (const file of [sample, output]) if (fs.existsSync(file)) fs.unlinkSync(file)
     fs.rmdirSync(dir)
