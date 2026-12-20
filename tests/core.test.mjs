@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import locations from '../desktop/locations.cjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -6,6 +7,37 @@ import os from 'node:os'
 import web from '../desktop/web.cjs'
 import { parseRecipe, fields, missing } from '../desktop/recipe.mjs'
 import { generate, findProfiles, install, profileInfo } from '../desktop/profiles.mjs'
+test('Mac application and library discovery use macOS paths', () => {
+  const found = locations.studioLocations(
+    'darwin',
+    {},
+    '/Users/demo/Library/Application Support',
+    '/Users/demo',
+  )
+  assert.ok(
+    found.roots.includes('/Users/demo/Library/Application Support/com.fujifilm.denji/X RAW STUDIO'),
+  )
+  assert.ok(
+    found.executables.includes(
+      '/Applications/FUJIFILM X RAW STUDIO/FUJIFILM X RAW STUDIO.app/Contents/MacOS/FUJIFILM X RAW STUDIO',
+    ),
+  )
+  assert.ok(
+    found.executables.includes(
+      '/Users/demo/Applications/FUJIFILM X RAW STUDIO.app/Contents/MacOS/FUJIFILM X RAW STUDIO',
+    ),
+  )
+})
+test('Windows looks up LocalAppData and Program Files', () => {
+  const found = locations.studioLocations(
+    'win32',
+    { LOCALAPPDATA: 'C:/Local', ProgramFiles: 'C:/Program Files' },
+    'C:/Roaming',
+    'C:/Users/demo',
+  )
+  assert.equal(found.roots[0], 'C:\\Local\\com.fujifilm.denji\\X_RAW_STUDIO')
+  assert.ok(found.executables[0].endsWith('FUJIFILM_X_RAW_STUDIO.exe'))
+})
 const source =
   'Film Simulation: Classic Chrome\nDR: DR200\nGrain: Weak, Large\nColor Chrome Effect: Off\nColor Chrome FX Blue: Strong\nWhite Balance: Daylight, +2 Red & ‑4 Blue\nHighlights: −1.5\nShadows +0.5\nColour: 2\nSharpness: -1\nISO N.R. -4\nClarity: 0'
 const recipe = { name: 'Local 100', values: parseRecipe(source).values }
