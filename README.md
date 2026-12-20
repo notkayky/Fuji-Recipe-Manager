@@ -22,7 +22,7 @@ Choose the ZIP matching your computer from [GitHub Releases](https://github.com/
 
 ## Import a recipe
 
-1. Paste a public article URL from **Fuji X Weekly** or **Film Recipes** and click **Import**. For other sources, use **Paste text** or **New recipe**.
+1. Choose [Fuji X Weekly](https://fujixweekly.com/recipes/) or [Film Recipes](https://film.recipes/) under **Supported sites**. Open one public recipe, copy its address, paste it into the top bar and click **Import**. For other sources, use **Paste text** or **New recipe**.
 2. Check each extracted value against the original. Save incomplete recipes to finish later. The article text is retained for reference. ISO and exposure advice are shooting notes.
 3. Choose a cover, assign a collection, or favorite a recipe. Imported recipes start with a film-box illustration. Starter photos are illustrative, not previews of the RAW conversion.
 4. To prepare a profile, save a neutral X-T5 User Profile in X RAW STUDIO. Close X RAW STUDIO, open Fuji Recipe Manager settings, and refresh or select the profile folder. Pick the reference to use for other conversion options.
@@ -41,6 +41,10 @@ Experimental FP1 generation currently accepts only X-T5 templates with the expec
 Fuji Recipe Manager checks Program Files and Desktop shortcuts on Windows and Applications folders on macOS. It scans local FP1 folders and saves recipes and cover copies in local app storage. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
 
 For conversion, [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/) handles camera communication and RAW processing. Fuji Recipe Manager is independent of Fujifilm.
+
+## Feedback
+
+[Report a problem or suggest a recipe source on GitHub](https://github.com/notkayky/Fuji-Recipe-Manager/issues). Include your operating system and a public article link if relevant. Keep personal photos, camera identifiers and local paths private.
 
 ## Assets and development
 
