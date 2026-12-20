@@ -63,9 +63,9 @@ test('reject unknown formats, unsafe names and wrong model', () => {
   )
 })
 test('discover and install a new file without changing existing files', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'myfuji-test-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaychrome-test-'))
   const sample = path.join(dir, 'reference.FP1')
-  const output = path.join(dir, 'MyFuji - Local 100.FP1')
+  const output = path.join(dir, 'Kaychrome - Local 100.FP1')
   t.after(() => {
     for (const file of [sample, output]) if (fs.existsSync(file)) fs.unlinkSync(file)
     fs.rmdirSync(dir)
@@ -75,4 +75,20 @@ test('discover and install a new file without changing existing files', (t) => {
   assert.equal(findProfiles([dir]).length, 2)
   assert.throws(() => install(sample, recipe), { code: 'EEXIST' })
   assert.equal(fs.readFileSync(sample, 'utf8'), xml)
+})
+import { initial, migrateFavorites, setFavorite } from '../src/library.js'
+test('starter recipes never auto-favorite', () => {
+  assert.equal(initial.filter((r) => r.favorite).length, 0)
+})
+test('only old preselected examples are cleared once and can be restored', () => {
+  const saved = [...initial.map((r) => ({ ...r, favorite: true })), { id: 'custom', favorite: true }]
+  const first = migrateFavorites(saved)
+  assert.deepEqual(
+    first.filter((r) => !r.favorite).map((r) => r.id),
+    ['sample-0', 'sample-3', 'sample-5'],
+  )
+  const restored = first.map((r) => (r.favoriteOrigin === 'cleared' ? setFavorite(r, true) : r))
+  assert.deepEqual(migrateFavorites(restored), restored)
+  assert.ok(restored.every((r) => r.favorite))
+  assert.equal(migrateFavorites([setFavorite(initial[0], false)])[0].favorite, false)
 })

@@ -1,6 +1,7 @@
 {
-  "name": "myfuji-project",
-  "productName": "MyFuji",
+  "name": "kaychrome",
+  "type": "module",
+  "productName": "Kaychrome",
   "version": "0.1.0",
   "private": true,
   "main": "desktop/main.cjs",
@@ -8,7 +9,8 @@
     "build": "node tools/icon.mjs && vite build --base=./",
     "start": "npm run build && electron .",
     "test": "node --test tests/*.test.mjs",
-    "package:win": "npm run build && electron-packager . MyFuji --platform=win32 --arch=x64 --out=release --icon=public/myfuji.ico --asar --ignore=\"^/(release|tests|local-data|src|public|.git|.env|screenshots|tools)(/|$)\""
+    "test:ui": "npm run build && electron tests/ui.cjs",
+    "package:win": "npm run build && electron-packager . Kaychrome --platform=win32 --arch=x64 --out=release --icon=public/kaychrome.ico --asar --ignore=\"^/(release|tests|local-data|src|public|.git|.env|screenshots|tools)(/|$)\""
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

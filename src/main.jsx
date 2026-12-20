@@ -1,7 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Aperture,
+  Sun,
+  Moon,
+  PanelLeft,
   Library,
   Heart,
   Folder,
@@ -33,14 +35,13 @@ import {
   HardDrive,
   Square,
   Bookmark,
-  ArrowLeft,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './style.css'
-import { initial, colors } from './library'
+import { initial, migrateFavorites, setFavorite } from './library'
 import { Cover } from './Cover'
-import { fields, missing, parseRecipe, active, monochrome } from '../desktop/recipe.mjs'
+import { fields, missing, parseRecipe, active } from '../desktop/recipe.mjs'
 const studio = window.studio
 const get = (key, defaultValue) =>
   JSON.parse(localStorage.getItem('mf1.' + key) ?? 'null') ?? defaultValue
@@ -328,7 +329,7 @@ function Editor({ recipe, close, save, install, remove, collections, duplicate }
   )
 }
 function App() {
-  const [recipes, setRecipes] = useState(() => get('recipes', initial))
+  const [recipes, setRecipes] = useState(() => migrateFavorites(get('recipes', initial)))
   const [collections, setCollections] = useState(() =>
     get('collections', ['Summer', 'Street', 'Monochrome', 'Travel']),
   )
@@ -346,8 +347,22 @@ function App() {
     [report, setReport] = useState('')
   const [film, setFilm] = useState('All simulations'),
     [folder, setFolder] = useState('')
-  const [mode, setMode] = useState(0),
-    [folded, setFolded] = useState(() => get('folded', false))
+  const [mode, setMode] = useState(0)
+  const [theme, setTheme] = useState(() => get('theme', 'dark'))
+  useEffect(() => {
+    studio?.theme(theme)
+  }, [theme])
+  const [collapsed, setCollapsed] = useState(false)
+  const [size, setSize] = useState(() => get('size', 2))
+  const cleared = recipes.filter((r) => r.favoriteOrigin === 'cleared')
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    localStorage.setItem('mf1.theme', JSON.stringify(next))
+  }
+  function finishCleanup(restore) {
+    setRecipes(recipes.map((r) => (r.favoriteOrigin === 'cleared' ? setFavorite(r, restore) : r)))
+  }
   const [link, setLink] = useState(''),
     [busy, setBusy] = useState(false),
     [problem, setProblem] = useState('')
@@ -370,10 +385,6 @@ function App() {
     } finally {
       setBusy(false)
     }
-  }
-  function fold(v) {
-    setFolded(v)
-    localStorage.setItem('mf1.folded', JSON.stringify(v))
   }
   const search = useRef(null)
   const refresh = async (action = 'detect') => {
@@ -476,9 +487,15 @@ function App() {
   )
   if (sort === 'Name A–Z') shown.sort((a, b) => a.name.localeCompare(b.name))
   if (sort === 'Oldest') shown.reverse()
-  const nav = (name, Icon, count, color) => (
+  const nav = (name, Icon, count, example) => (
     <button key={name} className={'nav ' + (view === name ? 'active' : '')} onClick={() => go(name)}>
-      <Icon color={color} />
+      {example ? (
+        <div className="folderPreview">
+          <Cover r={example} />
+        </div>
+      ) : (
+        <Icon />
+      )}
       <span>{name}</span>
       <small>{count}</small>
     </button>
@@ -531,16 +548,78 @@ function App() {
           </select>
         </label>
       )}
-      <p>Only local profile files are accessed. MyFuji never connects to your camera.</p>
+      <p>Only local profile files are accessed. Kaychrome never connects to your camera.</p>
     </>
   )
   return (
-    <div className="shell">
-      <aside>
-        <div className="brand">
-          <img src="./mark.svg" alt="Kayky monogram" />
-          MyFuji
+    <div className={'shell ' + (collapsed ? 'collapsed' : '')} data-theme={theme}>
+      <div className="appbar">
+        <div className="identity">
+          <div className="brand">
+            <img src="./mark.svg" alt="Kayky monogram" />
+            Kaychrome
+          </div>
+          <button
+            className="icon"
+            title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
         </div>
+        <form className="quick" onSubmit={quickImport}>
+          <Link2 />
+          <input
+            aria-label="Recipe link"
+            type="url"
+            required
+            placeholder="Paste a recipe link…"
+            value={link}
+            onChange={(e) => {
+              setLink(e.target.value)
+              setProblem('')
+            }}
+          />
+          <button className="primary" disabled={busy}>
+            {busy ? 'Reading…' : 'Import'}
+            <ArrowRight />
+          </button>
+          {problem && (
+            <div className="problem" role="alert">
+              {problem}
+              <button
+                className="icon"
+                type="button"
+                onClick={() => setProblem('')}
+                aria-label="Dismiss error"
+              >
+                <X />
+              </button>
+            </div>
+          )}
+        </form>
+        <div className="tools">
+          <button onClick={() => openImport(1)} title="Paste a recipe as text">
+            <ClipboardList />
+            Paste text
+          </button>
+          <button onClick={() => edit({ name: '', values: {} })} title="Create a recipe manually">
+            <Plus />
+            New recipe
+          </button>
+          <button
+            className="icon theme"
+            aria-label="Dark mode"
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </button>
+        </div>
+      </div>
+      <aside hidden={collapsed}>
         <div className="eyebrow">Library</div>
         {nav('All recipes', Library, recipes.length)}
         {nav('Favorites', Heart, recipes.filter((x) => x.favorite).length)}
@@ -560,9 +639,15 @@ function App() {
           </button>
         </div>
         <div className="folders">
-          {collections.map((c, i) =>
-            nav(c, Folder, recipes.filter((r) => r.collection === c).length, colors[i % colors.length]),
-          )}
+          {collections.map((c) => {
+            const items = recipes.filter((r) => r.collection === c)
+            return nav(
+              c,
+              Folder,
+              items.length,
+              items.find((r) => r.photo || r.custom),
+            )
+          })}
         </div>
         <div className="grow" />
         <button
@@ -600,66 +685,43 @@ function App() {
         </div>
       </aside>
       <main>
-        {view === 'All recipes' && !folded && (
-          <div className="quick">
-            <button title="Collapse quick import" className="icon fold" onClick={() => fold(true)}>
-              <X />
-            </button>
-            <h2>Import a film recipe</h2>
-            <form onSubmit={quickImport}>
-              <Link2 />
-              <input
-                aria-label="Recipe link"
-                type="url"
-                required
-                placeholder="Paste a recipe link…"
-                value={link}
-                onChange={(e) => {
-                  setLink(e.target.value)
-                  setProblem('')
-                }}
-              />
-              <button className="primary" disabled={busy}>
-                {busy ? 'Reading…' : 'Extract'}
-                <ArrowRight />
-              </button>
-            </form>
-            <div className="alt">
-              <button onClick={() => openImport(1)}>
-                <ClipboardList />
-                Paste text
-              </button>
-              <button onClick={() => openImport(2)}>
-                <PenLine />
-                Create manually
-              </button>
-            </div>
-            {problem && (
-              <div className="err" role="alert">
-                {problem}
-              </div>
-            )}
-          </div>
-        )}
         <div className="top">
           <h1>
             {view}
-            <small>{count}</small>
+            <small>{installed ? count : shown.length}</small>
           </h1>
-          {(view !== 'All recipes' || folded) && (
-            <div className="inline">
-              {view === 'All recipes' && (
-                <button title="Show quick import" className="icon" onClick={() => fold(false)}>
-                  <ChevronDown />
+          {!installed && (
+            <div className="search">
+              <Search />
+              <input
+                ref={search}
+                aria-label="Search recipes"
+                placeholder="Search recipes"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+              {q ? (
+                <button className="icon" aria-label="Clear search" onClick={() => setQ('')}>
+                  <X />
                 </button>
+              ) : (
+                <kbd>Ctrl K</kbd>
               )}
-              <button className="primary" onClick={() => openImport()}>
-                <Plus size={19} />
-                Import recipe
-              </button>
             </div>
           )}
         </div>
+        {view === 'Favorites' && cleared.length > 0 && (
+          <div className="cleanup">
+            <span>
+              Cleared {cleared.length} starter {cleared.length === 1 ? 'favorite' : 'favorites'} from the
+              previous version.
+            </span>
+            <button onClick={() => finishCleanup(true)}>Restore</button>
+            <button className="icon" title="Dismiss" onClick={() => finishCleanup(false)}>
+              <X />
+            </button>
+          </div>
+        )}
         {installed ? (
           <>
             <p>Local FP1 files found in your X RAW STUDIO profile folder.</p>
@@ -689,29 +751,7 @@ function App() {
         ) : (
           <>
             <div className="toolbar">
-              <div className="search">
-                <Search />
-                <input
-                  ref={search}
-                  placeholder="Search recipes…"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                />
-                {q ? (
-                  <button className="icon" onClick={() => setQ('')}>
-                    <X />
-                  </button>
-                ) : (
-                  <kbd>Ctrl K</kbd>
-                )}
-              </div>
-              <div className="grow" />
-              <Picker
-                icon={SlidersHorizontal}
-                label={film === 'All simulations' ? 'Filter' : film}
-                value={film}
-                onChange={setFilm}
-              >
+              <Picker icon={SlidersHorizontal} label={film} value={film} onChange={setFilm}>
                 <option>All simulations</option>
                 {[...new Set(filtered.map((r) => r.values.FilmSimulation).filter(Boolean))]
                   .sort()
@@ -724,6 +764,22 @@ function App() {
                   <option key={v}>{v}</option>
                 ))}
               </Picker>
+              <div className="grow" />
+              {!list && (
+                <input
+                  type="range"
+                  className="density"
+                  aria-label="Photo size"
+                  title="Photo size"
+                  min="1"
+                  max="3"
+                  value={size}
+                  onChange={(e) => {
+                    setSize(+e.target.value)
+                    localStorage.setItem('mf1.size', e.target.value)
+                  }}
+                />
+              )}
               <div className="modes">
                 <button className={!list ? 'on' : ''} title="Grid view" onClick={() => setList(false)}>
                   <LayoutGrid />
@@ -754,7 +810,7 @@ function App() {
                 </button>
               </div>
             )}
-            <div className={list ? 'rows' : 'grid'}>
+            <div className={list ? 'rows' : 'grid'} data-size={size}>
               {shown.map((r) => {
                 const checked = batch?.includes(r.id)
                 const exists = sys.profiles.some((x) => x.label === r.name)
@@ -768,21 +824,29 @@ function App() {
                         <div>
                           <strong>{r.name}</strong>
                           <span>
-                            <Film />
                             {r.values.FilmSimulation || 'Unspecified'}
+                            {r.values.DynamicRange && (
+                              <small>
+                                {r.values.DynamicRange === 'Auto'
+                                  ? 'DR Auto'
+                                  : 'DR' + r.values.DynamicRange}
+                              </small>
+                            )}
                           </span>
                         </div>
                         {exists ? (
                           <Check className="good" />
                         ) : !!missing(r.values).length ? (
                           <Info className="err" />
-                        ) : (
-                          <ChevronRight className="arrow" />
-                        )}
+                        ) : null}
                       </div>
                     </button>
                     {batch ? (
-                      <button className="heart" onClick={() => toggle(r.id)}>
+                      <button
+                        className="heart"
+                        aria-label={'Select ' + r.name}
+                        onClick={() => toggle(r.id)}
+                      >
                         {checked ? <CheckSquare /> : <Square />}
                       </button>
                     ) : (
@@ -791,7 +855,7 @@ function App() {
                         className={'heart ' + (r.favorite ? 'liked' : '')}
                         onClick={() =>
                           setRecipes(
-                            recipes.map((x) => (x.id === r.id ? { ...r, favorite: !r.favorite } : x)),
+                            recipes.map((x) => (x.id === r.id ? setFavorite(r, !r.favorite) : x)),
                           )
                         }
                       >
@@ -831,7 +895,16 @@ function App() {
             close()
             notify('Removed from library. Installed files unchanged.')
           }}
-          duplicate={(r) => edit({ ...r, id: null, name: r.name + ' copy', sample: false })}
+          duplicate={(r) =>
+            edit({
+              ...r,
+              id: null,
+              name: r.name + ' copy',
+              sample: false,
+              favorite: false,
+              favoriteOrigin: 'manual',
+            })
+          }
         />
       )}
       {dialog === 'settings' && (
