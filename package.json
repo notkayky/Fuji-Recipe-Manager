@@ -1,9 +1,9 @@
 {
-  "name": "kaychrome",
+  "name": "fuji-recipe-manager",
   "type": "module",
-  "productName": "Kaychrome",
-  "repository": "github:notkayky/Kaychrome",
-  "homepage": "https://github.com/notkayky/Kaychrome",
+  "productName": "Fuji Recipe Manager",
+  "repository": "github:notkayky/Fuji-Recipe-Manager",
+  "homepage": "https://github.com/notkayky/Fuji-Recipe-Manager",
   "version": "0.1.0",
   "private": true,
   "main": "desktop/main.cjs",
@@ -12,7 +12,7 @@
     "start": "npm run build && electron .",
     "test": "node --test tests/*.test.mjs",
     "test:ui": "npm run build && electron tests/ui.cjs",
-    "package:win": "npm run build && electron-packager . Kaychrome --platform=win32 --arch=x64 --out=release --icon=public/kaychrome.ico --asar --ignore=\"^/(release|tests|local-data|src|public|.git|.env|screenshots|tools|.github)(/|$)\"",
+    "package:win": "npm run build && electron-packager . \"Fuji Recipe Manager\" --platform=win32 --arch=x64 --out=release --icon=public/fuji-recipe-manager.ico --asar --ignore=\"^/(release|tests|local-data|src|public|.git|.env|screenshots|tools|.github)(/|$)\"",
     "package:mac": "npm run build && node tools/package-mac.mjs"
   },
   "devDependencies": {

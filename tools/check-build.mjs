@@ -4,11 +4,14 @@ import { once } from 'node:events'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
-const dir = join('release', 'Kaychrome-' + process.platform + '-' + process.arch)
-const exe = process.platform === 'win32' ? 'Kaychrome.exe' : 'Kaychrome.app/Contents/MacOS/Kaychrome'
+const dir = join('release', 'Fuji Recipe Manager-' + process.platform + '-' + process.arch)
+const exe =
+  process.platform === 'win32'
+    ? 'Fuji Recipe Manager.exe'
+    : 'Fuji Recipe Manager.app/Contents/MacOS/Fuji Recipe Manager'
 const child = spawn(
   join(dir, exe),
-  ['--user-data-dir=' + mkdtempSync(join(tmpdir(), 'kaychrome-smoke-'))],
+  ['--user-data-dir=' + mkdtempSync(join(tmpdir(), 'fuji-recipe-manager-smoke-'))],
   { stdio: 'inherit' },
 )
 let healthy = false

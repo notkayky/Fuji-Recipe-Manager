@@ -175,8 +175,9 @@ svg[width='24'] {
   flex-shrink: 0;
 }
 .brand {
-  font-size: 20px;
-  letter-spacing: -0.88px;
+  font-size: 15px;
+  line-height: 1.12;
+  letter-spacing: -0.4px;
   font-weight: 650;
   gap: 9px;
 }
@@ -878,7 +879,7 @@ pre {
     padding-right: 6px;
   }
   .brand {
-    font-size: 18px;
+    font-size: 14px;
   }
   .tools button {
     padding: 0 7px;

@@ -4,8 +4,10 @@ const path = require('node:path')
 const fs = require('node:fs')
 const { fromWeb } = require('./web.cjs')
 // Reuse the original storage location for existing libraries, covers and settings.
-const legacyData = path.join(app.getPath('appData'), 'MyFuji')
-if (fs.existsSync(path.join(legacyData, 'Local Storage'))) {
+const legacyData = ['MyFuji', 'Kaychrome']
+  .map((name) => path.join(app.getPath('appData'), name))
+  .find((folder) => fs.existsSync(path.join(folder, 'Local Storage')))
+if (legacyData && !app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', legacyData)
   app.setPath('sessionData', legacyData)
 }
@@ -143,7 +145,9 @@ app.whenReady().then(async () => {
     height: 890,
     minWidth: 860,
     minHeight: 620,
-    ...(process.platform === 'win32' ? { icon: path.join(__dirname, '../dist/kaychrome.ico') } : {}),
+    ...(process.platform === 'win32'
+      ? { icon: path.join(__dirname, '../dist/fuji-recipe-manager.ico') }
+      : {}),
     backgroundColor: '#1a1b1b',
     autoHideMenuBar: true,
     webPreferences: {

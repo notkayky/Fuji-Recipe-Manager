@@ -548,7 +548,7 @@ function App() {
           </select>
         </label>
       )}
-      <p>Only local profile files are accessed. Kaychrome never connects to your camera.</p>
+      <p>Only local profile files are accessed. Fuji Recipe Manager never connects to your camera.</p>
     </>
   )
   return (
@@ -557,7 +557,11 @@ function App() {
         <div className="identity">
           <div className="brand">
             <img src="./mark.svg" alt="Kayky monogram" />
-            Kaychrome
+            <span>
+              Fuji Recipe
+              <br />
+              Manager
+            </span>
           </div>
           <button
             className="icon"

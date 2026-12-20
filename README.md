@@ -1,22 +1,22 @@
-# Kaychrome
+# Fuji Recipe Manager
 
 *Film Recipe Studio*
 
-**Made by [Kayky](https://github.com/notkayky)** · Windows and macOS · [Preview downloads](https://github.com/notkayky/Kaychrome/releases)
+**Made by [Kayky](https://github.com/notkayky)** · Windows and macOS · [Preview downloads](https://github.com/notkayky/Fuji-Recipe-Manager/releases)
 
-Kaychrome turns a recipe link or a block of settings into an editable, local film recipe library for FUJIFILM X RAW STUDIO. It works with profile files on the computer and never connects to a camera.
+Fuji Recipe Manager turns a recipe link or a block of settings into an editable, local film recipe library for FUJIFILM X RAW STUDIO. It works with profile files on the computer and never connects to a camera.
 
-![Kaychrome in dark mode with the example recipe library](docs/kaychrome.png)
+![Fuji Recipe Manager in dark mode with the example recipe library](docs/fuji-recipe-manager.png)
 
 ## Download the preview
 
-Choose the ZIP matching your computer from [GitHub Releases](https://github.com/notkayky/Kaychrome/releases). This preview has no verified publisher signature. The Mac builds use ad hoc signatures and have not been notarized by Apple. Your operating system may warn or block launch.
+Choose the ZIP matching your computer from [GitHub Releases](https://github.com/notkayky/Fuji-Recipe-Manager/releases). This preview has no verified publisher signature. The Mac builds use ad hoc signatures and have not been notarized by Apple. Your operating system may warn or block launch.
 
 | Computer | Archive | After extracting |
 | --- | --- | --- |
-| Windows x64 | `Kaychrome-Windows-x64.zip` | Keep the folder together and open `Kaychrome.exe`. |
-| Mac with Apple silicon | `Kaychrome-macOS-Apple-Silicon.zip` | Move `Kaychrome.app` to Applications. |
-| Mac with an Intel processor | `Kaychrome-macOS-Intel.zip` | Move `Kaychrome.app` to Applications. |
+| Windows x64 | `Fuji-Recipe-Manager-Windows-x64.zip` | Keep the folder together and open `Fuji Recipe Manager.exe`. |
+| Mac with Apple silicon | `Fuji-Recipe-Manager-macOS-Apple-Silicon.zip` | Move `Fuji Recipe Manager.app` to Applications. |
+| Mac with an Intel processor | `Fuji-Recipe-Manager-macOS-Intel.zip` | Move `Fuji Recipe Manager.app` to Applications. |
 
 **Profile generation is experimental.** Verify every generated profile in X RAW STUDIO before using it. A matching X-T5 template is required for installation. The local recipe library works without a camera.
 
@@ -25,22 +25,22 @@ Choose the ZIP matching your computer from [GitHub Releases](https://github.com/
 1. Paste a public article URL from **Fuji X Weekly** or **Film Recipes** and click **Import**. For other sources, use **Paste text** or **New recipe**.
 2. Check each extracted value against the original. Save incomplete recipes to finish later. The article text is retained for reference. ISO and exposure advice are shooting notes.
 3. Choose a cover, assign a collection, or favorite a recipe. Imported recipes start with a film-box illustration. Starter photos are illustrative, not previews of the RAW conversion.
-4. To prepare a profile, save a neutral X-T5 User Profile in X RAW STUDIO. Close X RAW STUDIO, open Kaychrome settings, and refresh or select the profile folder. Pick the reference to use for other conversion options.
+4. To prepare a profile, save a neutral X-T5 User Profile in X RAW STUDIO. Close X RAW STUDIO, open Fuji Recipe Manager settings, and refresh or select the profile folder. Pick the reference to use for other conversion options.
 5. Use **Save & install** or select multiple recipes with the checkbox in the toolbar. After confirming, reopen X RAW STUDIO and check the new profiles. Existing files are never overwritten. Removing a library item leaves the FP1 file alone.
 
-Use the sun or moon at the top right to switch between graphite and light gray. Kaychrome remembers the theme and thumbnail size. The sidebar toggle gives the grid more space.
+Use the sun or moon at the top right to switch between graphite and light gray. Fuji Recipe Manager remembers the theme and thumbnail size. The sidebar toggle gives the grid more space.
 
 Earlier builds starred three example recipes automatically. The new version clears those three flags once and offers **Restore** under **Favorites** for anyone who intended to keep them. Existing libraries continue to use their original local data folder.
 
 ## Testing and limits
 
-I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. Kaychrome’s generated profiles still need end-to-end testing with that camera and a real X-T5 template. The offline tests use synthetic XML.
+I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. Fuji Recipe Manager’s generated profiles still need end-to-end testing with that camera and a real X-T5 template. The offline tests use synthetic XML.
 
 Experimental FP1 generation currently accepts only X-T5 templates with the expected fields, Classic Chrome, Provia, Astia or Velvia, fixed DR, and Auto, Daylight, Shade or Kelvin white balance. Other recipes can still be saved. Some sites vary their formatting or publish several recipes per page. Always check the extracted values.
 
-Kaychrome checks Program Files and Desktop shortcuts on Windows and Applications folders on macOS. It scans local FP1 folders and saves recipes and cover copies in local app storage. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
+Fuji Recipe Manager checks Program Files and Desktop shortcuts on Windows and Applications folders on macOS. It scans local FP1 folders and saves recipes and cover copies in local app storage. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
 
-For conversion, [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/) handles camera communication and RAW processing. Kaychrome is independent of Fujifilm.
+For conversion, [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/) handles camera communication and RAW processing. Fuji Recipe Manager is independent of Fujifilm.
 
 ## Assets and development
 
