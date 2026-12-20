@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('studio', {
   pickCover: () => ipcRenderer.invoke('pick-cover'),
   cover: (id) => ipcRenderer.invoke('cover', id),
   detect: () => ipcRenderer.invoke('detect'),
+  chooseApp: () => ipcRenderer.invoke('studio-app', false),
+  resetApp: () => ipcRenderer.invoke('studio-app', true),
   choose: () => ipcRenderer.invoke('folder'),
   reset: () => ipcRenderer.invoke('reset'),
   read: (url) => ipcRenderer.invoke('url', url),

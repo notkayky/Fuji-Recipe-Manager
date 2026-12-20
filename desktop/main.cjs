@@ -14,7 +14,8 @@ if (legacyData && !app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', legacyData)
   app.setPath('sessionData', legacyData)
 }
-const { studioLocations } = require('./locations.cjs')
+const { studioLocations, findMacStudio, isStudioBundle } = require('./locations.cjs')
+const mac = process.platform === 'darwin'
 const { roots, executables } = studioLocations(
   process.platform,
   process.env,
@@ -22,19 +23,24 @@ const { roots, executables } = studioLocations(
   app.getPath('home'),
 )
 const config = path.join(app.getPath('userData'), 'profile-folder.json')
+const studioConfig = path.join(app.getPath('userData'), 'studio-app.json')
+let selectedApp
+if (mac) {
+  try {
+    selectedApp = JSON.parse(fs.readFileSync(studioConfig, 'utf8'))
+  } catch {}
+}
 let selected
 try {
   selected = JSON.parse(fs.readFileSync(config, 'utf8'))
 } catch {}
-let window,
-  profiles = [],
-  engine
+let window, engine
 if (!app.requestSingleInstanceLock()) app.quit()
 app.on('second-instance', () => {
   window?.restore()
   window?.focus()
 })
-function detect() {
+async function detect() {
   const exe = 'FUJIFILM_X_RAW_STUDIO.exe'
   const candidates = [...executables]
   if (process.platform === 'win32')
@@ -45,8 +51,16 @@ function detect() {
           candidates.push(shortcut.target)
       } catch {}
     }
-  profiles = engine.findProfiles(selected ? [selected] : roots)
-  return { exe: candidates.find((p) => fs.existsSync(p)), folder: selected || roots[0], profiles }
+  const studio = mac
+    ? await findMacStudio(executables, selectedApp)
+    : candidates.find((p) => fs.existsSync(p))
+  const profiles = engine.findProfiles(selected ? [selected] : roots)
+  const folder =
+    selected ||
+    roots.find((root) => profiles.some((p) => p.file.startsWith(root + path.sep))) ||
+    roots.find((root) => fs.existsSync(root)) ||
+    roots[0]
+  return { exe: studio, mac, customApp: Boolean(selectedApp), folder, profiles }
 }
 app.whenReady().then(async () => {
   engine = await import('./profiles.mjs')
@@ -94,6 +108,27 @@ app.whenReady().then(async () => {
     }
   })
   ipcMain.handle('detect', detect)
+  if (mac) {
+    ipcMain.handle('studio-app', async (_, reset) => {
+      let bundle = null
+      if (!reset) {
+        const result = await dialog.showOpenDialog(window, {
+          title: 'Choose FUJIFILM X RAW STUDIO',
+          defaultPath: '/Applications',
+          properties: ['openFile'],
+          filters: [{ name: 'Applications', extensions: ['app'] }],
+        })
+        if (result.canceled) return detect()
+        bundle = result.filePaths[0]
+        if (!isStudioBundle(bundle)) {
+          return { ...(await detect()), appError: 'Choose the FUJIFILM X RAW STUDIO.app file.' }
+        }
+      }
+      fs.writeFileSync(studioConfig, JSON.stringify(bundle))
+      selectedApp = bundle
+      return detect()
+    })
+  }
   ipcMain.handle('folder', async () => {
     const result = await dialog.showOpenDialog(window, {
       properties: ['openDirectory'],
@@ -118,8 +153,8 @@ app.whenReady().then(async () => {
     }
   })
   ipcMain.handle('install', async (_, file, recipes) => {
-    const current = detect()
-    const base = profiles.find((p) => p.file === file && p.device === 'X-T5')
+    const current = await detect()
+    const base = current.profiles.find((p) => p.file === file && p.device === 'X-T5')
     if (!base || !current.exe || !Array.isArray(recipes) || !recipes.length)
       return { error: 'Choose an existing X-T5 profile on this computer.' }
     const result = await dialog.showMessageBox(window, {

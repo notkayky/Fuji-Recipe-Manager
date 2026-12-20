@@ -18,6 +18,7 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - run: npm test
       - run: npm run dmg:mac
+      - run: ./node_modules/.bin/electron tests/mac.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: mac-dmg
@@ -28,6 +29,7 @@ jobs:
   check-mac:
     needs: mac
     strategy:
+      fail-fast: false
       matrix:
         runner: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
@@ -48,7 +50,9 @@ jobs:
           hdiutil detach "$mount"
           codesign --verify --deep --strict "$RUNNER_TEMP/$app"
           exe="$RUNNER_TEMP/$app/Contents/MacOS/Fuji Recipe Manager"
-          lipo -verify_arch arm64 x86_64 "$exe"
+          archs=$(lipo -archs "$exe")
+          echo "Architectures: $archs"
+          [[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
           "$exe" --user-data-dir="$RUNNER_TEMP/test-data" &
           pid=$!
           sleep 10

@@ -517,6 +517,17 @@ function App() {
           <p>{sys.exe || 'Installation not detected'}</p>
         </div>
       </div>
+      {sys.mac && (
+        <div className="inline">
+          <button onClick={() => refresh('chooseApp')}>Choose app</button>
+          {sys.customApp && <button onClick={() => refresh('resetApp')}>Find automatically</button>}
+        </div>
+      )}
+      {sys.appError && (
+        <p className="err" role="alert">
+          {sys.appError}
+        </p>
+      )}
       <div className="status">
         <FolderOpen />
         <div>

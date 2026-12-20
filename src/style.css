@@ -869,6 +869,7 @@ pre {
   background: var(--base);
 }
 .status p {
+  overflow-wrap: anywhere;
   margin: 3px 0 0;
   font-size: 12px;
 }

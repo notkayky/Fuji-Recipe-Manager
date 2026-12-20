@@ -28,6 +28,43 @@ test('Mac application and library discovery use macOS paths', () => {
     ),
   )
 })
+test('Mac discovery checks Applications, Spotlight and a custom app independently of the profile', async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'fuji-mac-'))
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }))
+  const { roots, executables } = locations.studioLocations(
+    'darwin',
+    {},
+    path.join(home, 'Library', 'Application Support'),
+    home,
+  )
+  const userApps = executables.slice(3)
+  const alternate = path.join(home, 'Custom', 'Studio.app')
+  const binary = path.join(alternate, 'Contents', 'MacOS', 'FUJIFILM X RAW STUDIO')
+  fs.mkdirSync(path.dirname(binary), { recursive: true })
+  fs.writeFileSync(binary, '')
+  const offline = async () => {
+    throw Error('Spotlight disabled')
+  }
+  assert.equal(await locations.findMacStudio(userApps, null, offline), undefined)
+  assert.equal(await locations.findMacStudio(userApps, null, async () => [home, alternate]), alternate)
+  assert.equal(await locations.findMacStudio(userApps, alternate, offline), alternate)
+  assert.equal(locations.isStudioBundle(path.join(home, 'Other.app')), false)
+  fs.mkdirSync(path.dirname(userApps[0]), { recursive: true })
+  fs.writeFileSync(userApps[0], '')
+  assert.equal(
+    await locations.findMacStudio(userApps, null, offline),
+    path.join(home, 'Applications', 'FUJIFILM X RAW STUDIO.app'),
+  )
+  assert.equal(await locations.findMacStudio(userApps, alternate, offline), alternate)
+  assert.deepEqual(findProfiles(roots), [])
+  const file = path.join(roots[1], 'X-T5', 'Reference.FP1')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, xml)
+  assert.deepEqual(
+    findProfiles(roots).map((p) => [p.file, p.device]),
+    [[file, 'X-T5']],
+  )
+})
 test('Windows looks up LocalAppData and Program Files', () => {
   const found = locations.studioLocations(
     'win32',
