@@ -4,9 +4,9 @@
 
 ## Why I built this
 
-I shoot RAW on my X-T5. When I find a recipe after a shoot, I want to try it on photos I already took without typing in every setting.
+If you shoot RAW or JPEG+RAW and want to try a film recipe when you get back to your computer, I recommend giving this a go. Paste the recipe link, check the settings and install it in X RAW STUDIO. Then try it on your RAW photos without entering every setting by hand.
 
-I built this around X RAW STUDIO because I didn’t want anyone worrying about their camera warranty. The app works with local profiles and never connects to your camera.
+I didn’t want anyone to risk losing their warranty by using a third-party app to send recipes straight to their camera. That’s why Fuji Recipe Manager saves profiles on your computer and leaves the camera connection to Fujifilm’s own software.
 
 — [Kayky](https://github.com/notkayky)
 
