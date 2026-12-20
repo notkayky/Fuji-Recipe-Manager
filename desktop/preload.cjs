@@ -1,0 +1,10 @@
+const { contextBridge, ipcRenderer } = require('electron')
+contextBridge.exposeInMainWorld('studio', {
+  pickCover: () => ipcRenderer.invoke('pick-cover'),
+  cover: (id) => ipcRenderer.invoke('cover', id),
+  detect: () => ipcRenderer.invoke('detect'),
+  choose: () => ipcRenderer.invoke('folder'),
+  reset: () => ipcRenderer.invoke('reset'),
+  read: (url) => ipcRenderer.invoke('url', url),
+  install: (file, recipes) => ipcRenderer.invoke('install', file, recipes),
+})

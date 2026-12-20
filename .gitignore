@@ -17,6 +17,8 @@ local-data/
 # Development and build output
 node_modules/
 dist/
+release/
+screenshots/
 target/
 *.log
 .DS_Store
