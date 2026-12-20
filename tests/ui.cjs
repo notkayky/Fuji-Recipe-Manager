@@ -49,6 +49,10 @@ app
       await pause()
     }
     await load()
+    assert.deepEqual(
+      await js('Array.from(document.querySelectorAll(".source span"), el=>el.textContent)'),
+      ['Fuji X Weekly', 'Film Recipes'],
+    )
     assert.equal(await js('document.querySelectorAll(".liked").length'), 0)
     assert.equal(await js('document.querySelector(".shell").dataset.theme'), 'dark')
     await render('dark')

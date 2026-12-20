@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Sun,
+  ArrowUpRight,
   Moon,
   PanelLeft,
   Library,
@@ -41,6 +42,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import './style.css'
 import { initial, migrateFavorites, setFavorite } from './library'
 import { Cover } from './Cover'
+import sources from '../desktop/sources.json'
 import { fields, missing, parseRecipe, active } from '../desktop/recipe.mjs'
 const studio = window.studio
 const get = (key, defaultValue) =>
@@ -421,6 +423,9 @@ function App() {
     return () => clearTimeout(t)
   }, [notice])
   const close = () => setDialog('')
+  async function visit(id) {
+    if (!(await studio?.openLink(id))) notify('Could not open your browser.')
+  }
   const go = (name) => {
     setView(name)
     setQ('')
@@ -578,7 +583,7 @@ function App() {
             aria-label="Recipe link"
             type="url"
             required
-            placeholder="Paste a recipe link…"
+            placeholder="Paste a single recipe link…"
             value={link}
             onChange={(e) => {
               setLink(e.target.value)
@@ -653,6 +658,18 @@ function App() {
             )
           })}
         </div>
+        <div className="eyebrow">Supported sites</div>
+        {sources.map((site) => (
+          <button
+            key={site.name}
+            className="nav source"
+            title={'Browse ' + site.name + ' in your browser and copy a single recipe link'}
+            onClick={() => visit(site.name)}
+          >
+            <span>{site.name}</span>
+            <ArrowUpRight size={15} />
+          </button>
+        ))}
         <div className="grow" />
         <button
           className="nav"
@@ -685,7 +702,9 @@ function App() {
         </button>
         <div className="credit">
           Made by <strong>Kayky</strong>
-          <small>@notkayky</small>
+          <button title="Open the GitHub project" onClick={() => visit('project')}>
+            @notkayky
+          </button>
         </div>
       </aside>
       <main>
@@ -915,6 +934,11 @@ function App() {
         <Modal title="Studio settings" close={close}>
           {setup}
           <footer>
+            <button onClick={() => visit('feedback')}>
+              Feedback on GitHub
+              <ArrowUpRight />
+            </button>
+            <div className="grow" />
             <button onClick={close}>Done</button>
           </footer>
         </Modal>

@@ -384,9 +384,24 @@ kbd {
     serif;
   color: var(--ink);
 }
-.credit small {
+.credit button {
+  min-height: 20px;
+  background: none;
+  padding: 0;
+  border: 0;
   font-size: 11px;
   margin-left: 4px;
+}
+.nav.source {
+  min-height: 32px;
+  font-size: 13px;
+  justify-content: space-between;
+}
+.source svg {
+  color: var(--muted);
+}
+aside {
+  overflow-y: auto;
 }
 main {
   padding: 26px var(--gutter) 20px;

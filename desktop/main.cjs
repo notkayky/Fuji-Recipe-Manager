@@ -3,6 +3,9 @@ const { randomUUID } = require('node:crypto')
 const path = require('node:path')
 const fs = require('node:fs')
 const { fromWeb } = require('./web.cjs')
+const publicLinks = new Map(require('./sources.json').map((site) => [site.name, site.url]))
+publicLinks.set('feedback', 'https://github.com/notkayky/Fuji-Recipe-Manager/issues')
+publicLinks.set('project', 'https://github.com/notkayky/Fuji-Recipe-Manager')
 // Reuse the original storage location for existing libraries, covers and settings.
 const legacyData = ['MyFuji', 'Kaychrome']
   .map((name) => path.join(app.getPath('appData'), name))
@@ -47,6 +50,16 @@ function detect() {
 }
 app.whenReady().then(async () => {
   engine = await import('./profiles.mjs')
+  ipcMain.handle('open-link', async (_, id) => {
+    const url = publicLinks.get(id)
+    if (!url) return false
+    try {
+      await shell.openExternal(url)
+      return true
+    } catch {
+      return false
+    }
+  })
   nativeTheme.themeSource = 'dark'
   ipcMain.on('theme', (_, theme) => {
     if (theme === 'dark' || theme === 'light') nativeTheme.themeSource = theme

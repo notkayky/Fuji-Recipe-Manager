@@ -1,5 +1,5 @@
 const { load } = require('cheerio')
-const sources = ['fujixweekly.com', 'film.recipes']
+const sources = require('./sources.json').map((site) => new URL(site.url).hostname)
 function validateURL(input) {
   const u = new URL(input)
   if (
