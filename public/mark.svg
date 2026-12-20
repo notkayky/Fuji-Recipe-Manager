@@ -1,14 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="metal" x1="0" y1="0" x2="0.85" y2="1">
-      <stop stop-color="#fff"/><stop offset=".48" stop-color="#e4ece6"/>
-      <stop offset=".7" stop-color="#92aca5"/><stop offset="1" stop-color="#e9f1ea"/>
-    </linearGradient>
-    <linearGradient id="body" x2=".95" y2="1">
-      <stop stop-color="#396457"/><stop offset="1" stop-color="#0b2922"/>
-    </linearGradient>
-  </defs>
-  <rect x="3" y="3" width="250" height="250" rx="61" fill="url(#body)" stroke="#719287" stroke-width="4"/>
-  <path fill="url(#metal)" d="M53 51H94V107L53 150Z M53 168L164 51H214L94 178V205H53Z M112 174L140 144L207 205H147Z"/>
-  <path fill="#d0edbd" d="M188 100Q191 128 218 131Q191 135 188 162Q184 135 157 131Q184 128 188 100Z"/>
+  <rect x="3" y="3" width="250" height="250" rx="45" fill="#204f3e" stroke="#487463" stroke-width="4"/>
+  <path fill="#f3f5ef" d="M53 51H94V107L53 150Z M53 168L164 51H214L94 178V205H53Z M112 174L140 144L207 205H147Z"/>
+  <circle cx="185" cy="130" r="16" fill="#c7d9ca"/>
 </svg>

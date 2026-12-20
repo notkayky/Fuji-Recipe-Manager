@@ -1,8 +1,14 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage } = require('electron')
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeImage, nativeTheme } = require('electron')
 const { randomUUID } = require('node:crypto')
 const path = require('node:path')
 const fs = require('node:fs')
 const { fromWeb } = require('./web.cjs')
+// Reuse the original storage location for existing libraries, covers and settings.
+const legacyData = path.join(app.getPath('appData'), 'MyFuji')
+if (fs.existsSync(path.join(legacyData, 'Local Storage'))) {
+  app.setPath('userData', legacyData)
+  app.setPath('sessionData', legacyData)
+}
 const root = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'com.fujifilm.denji')
 const roots = ['X_RAW_STUDIO', 'X RAW STUDIO'].map((p) => path.join(root, p))
 const config = path.join(app.getPath('userData'), 'profile-folder.json')
@@ -35,6 +41,10 @@ function detect() {
 }
 app.whenReady().then(async () => {
   engine = await import('./profiles.mjs')
+  nativeTheme.themeSource = 'dark'
+  ipcMain.on('theme', (_, theme) => {
+    if (theme === 'dark' || theme === 'light') nativeTheme.themeSource = theme
+  })
   const covers = path.join(app.getPath('userData'), 'covers')
   ipcMain.handle('pick-cover', async () => {
     const result = await dialog.showOpenDialog(window, {
@@ -129,8 +139,8 @@ app.whenReady().then(async () => {
     height: 890,
     minWidth: 860,
     minHeight: 620,
-    icon: path.join(__dirname, '../dist/myfuji.ico'),
-    backgroundColor: '#f3f3ec',
+    icon: path.join(__dirname, '../dist/kaychrome.ico'),
+    backgroundColor: '#1a1b1b',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

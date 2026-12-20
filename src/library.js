@@ -18,7 +18,7 @@ export const initial = covers.map(([name, photo, film, wb, r, b, h, sh, c, colle
   photo,
   collection,
   sample: true,
-  favorite: [0, 3, 5].includes(i),
+  favorite: false,
   values: {
     FilmSimulation: film,
     DynamicRange: '200',
@@ -37,4 +37,14 @@ export const initial = covers.map(([name, photo, film, wb, r, b, h, sh, c, colle
     Clarity: '0',
   },
 }))
-export const colors = ['#e9af71', '#8bb7cf', '#acb4b2', '#98b699', '#da93a9', '#ad93d9']
+// Only v0.1.0 preselected these three examples. A stored decision always wins.
+const legacyHearts = new Set(['sample-0', 'sample-3', 'sample-5'])
+export function migrateFavorites(recipes) {
+  return recipes.map((r) => {
+    if (!r.sample || !legacyHearts.has(r.id) || r.favoriteOrigin) return r
+    return { ...r, favorite: false, favoriteOrigin: r.favorite ? 'cleared' : 'manual' }
+  })
+}
+export function setFavorite(r, favorite) {
+  return { ...r, favorite, favoriteOrigin: 'manual' }
+}

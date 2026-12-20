@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('studio', {
+  theme: (theme) => ipcRenderer.send('theme', theme),
   pickCover: () => ipcRenderer.invoke('pick-cover'),
   cover: (id) => ipcRenderer.invoke('cover', id),
   detect: () => ipcRenderer.invoke('detect'),

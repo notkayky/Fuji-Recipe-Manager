@@ -56,7 +56,7 @@ async function fromWeb(input) {
     const res = await fetch(url, {
       signal,
       redirect: 'manual',
-      headers: { 'user-agent': 'MyFuji/0.1 (desktop recipe reader)' },
+      headers: { 'user-agent': 'Kaychrome/0.1 (desktop recipe reader)' },
     })
     if ([301, 302, 303, 307, 308].includes(res.status)) {
       await res.body?.cancel()

@@ -88,7 +88,7 @@ export function generate(xml, recipe) {
 export function install(template, recipe) {
   const source = fs.readFileSync(template, 'utf8')
   const xml = generate(source, recipe)
-  const target = path.join(path.dirname(template), 'MyFuji - ' + recipe.name.trim() + '.FP1')
+  const target = path.join(path.dirname(template), 'Kaychrome - ' + recipe.name.trim() + '.FP1')
   fs.writeFileSync(target, xml, { flag: 'wx' })
   return path.basename(target)
 }
