@@ -1,0 +1,73 @@
+name: Single-file downloads
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - run: npm run dmg:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: release/downloads/Fuji-Recipe-Manager-Mac.dmg
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+  check-mac:
+    needs: mac
+    strategy:
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+      - name: Mount, copy and launch
+        run: |
+          dmg=Fuji-Recipe-Manager-Mac.dmg
+          app="Fuji Recipe Manager.app"
+          mount="$RUNNER_TEMP/volume"
+          hdiutil verify "$dmg"
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount"
+          test "$(readlink "$mount/Applications")" = /Applications
+          ditto "$mount/$app" "$RUNNER_TEMP/$app"
+          hdiutil detach "$mount"
+          codesign --verify --deep --strict "$RUNNER_TEMP/$app"
+          exe="$RUNNER_TEMP/$app/Contents/MacOS/Fuji Recipe Manager"
+          lipo -verify_arch arm64 x86_64 "$exe"
+          "$exe" --user-data-dir="$RUNNER_TEMP/test-data" &
+          pid=$!
+          sleep 10
+          kill -0 "$pid"
+          kill "$pid"
+          shasum -a 256 "$dmg"
+  upload-mac:
+    needs: check-mac
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-dmg
+      - name: Add verified disk image to Beta 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Fuji-Recipe-Manager-Mac.dmg
+          gh release upload v0.1.0-beta.1 Fuji-Recipe-Manager-Mac.dmg --repo "$GITHUB_REPOSITORY"

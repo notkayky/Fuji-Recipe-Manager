@@ -8,7 +8,7 @@ const [out] = await packager({
   out: 'release',
   name: 'Fuji Recipe Manager',
   platform: 'darwin',
-  arch: process.arch,
+  arch: process.argv.includes('--universal') ? 'universal' : process.arch,
   appBundleId: 'io.github.notkayky.fuji-recipe-manager',
   appCategoryType: 'public.app-category.photography',
   icon: 'release/Fuji Recipe Manager.icns',

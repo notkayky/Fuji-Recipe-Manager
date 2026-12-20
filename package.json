@@ -13,7 +13,25 @@
     "test": "node --test tests/*.test.mjs",
     "test:ui": "npm run build && electron tests/ui.cjs",
     "package:win": "npm run build && electron-packager . \"Fuji Recipe Manager\" --platform=win32 --arch=x64 --out=release --icon=public/fuji-recipe-manager.ico --asar --ignore=\"^/(release|tests|local-data|src|public|.git|.env|screenshots|tools|.github)(/|$)\"",
-    "package:mac": "npm run build && node tools/package-mac.mjs"
+    "package:mac": "npm run build && node tools/package-mac.mjs",
+    "portable:win": "npm run package:win && electron-builder --win portable --x64 --prepackaged \"release/Fuji Recipe Manager-win32-x64\" --publish never",
+    "dmg:mac": "npm run build && node tools/package-mac.mjs --universal && electron-builder --mac dmg --universal --prepackaged \"release/Fuji Recipe Manager-darwin-universal/Fuji Recipe Manager.app\" --publish never"
+  },
+  "build": {
+    "appId": "io.github.notkayky.fuji-recipe-manager",
+    "directories": { "output": "release/downloads" },
+    "win": { "icon": "public/fuji-recipe-manager.ico" },
+    "portable": {
+      "artifactName": "Fuji-Recipe-Manager-Windows.exe",
+      "unpackDirName": false,
+      "requestExecutionLevel": "user"
+    },
+    "mac": { "identity": null },
+    "dmg": {
+      "artifactName": "Fuji-Recipe-Manager-Mac.dmg",
+      "title": "Fuji Recipe Manager",
+      "writeUpdateInfo": false
+    }
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
@@ -21,6 +39,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "lucide-react": "^1.94.0",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
