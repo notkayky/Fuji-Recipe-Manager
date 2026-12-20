@@ -1,0 +1,78 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
+import web from '../desktop/web.cjs'
+import { parseRecipe, fields, missing } from '../desktop/recipe.mjs'
+import { generate, findProfiles, install, profileInfo } from '../desktop/profiles.mjs'
+const source =
+  'Film Simulation: Classic Chrome\nDR: DR200\nGrain: Weak, Large\nColor Chrome Effect: Off\nColor Chrome FX Blue: Strong\nWhite Balance: Daylight, +2 Red & ‑4 Blue\nHighlights: −1.5\nShadows +0.5\nColour: 2\nSharpness: -1\nISO N.R. -4\nClarity: 0'
+const recipe = { name: 'Local 100', values: parseRecipe(source).values }
+const props = ['ShootingCondition', 'WideDRange', 'WBShootCond', ...Object.keys(fields)]
+const xml =
+  '<?xml version="1.0"?><ConversionProfile><PropertyGroup device="X-T5" version="X-T5_0100" label="Reference"><Keep>original</Keep>' +
+  props.map((k) => '<' + k + '>0</' + k + '>').join('') +
+  '</PropertyGroup></ConversionProfile>'
+test('read typical aliases, signed shifts and fractional tones', () => {
+  assert.deepEqual(missing(recipe.values), [])
+  assert.equal(recipe.values.HighlightTone, '-1.5')
+  assert.equal(recipe.values.WBShiftB, '-4')
+  assert.equal(recipe.values.NoisReduction, '-4')
+})
+test('unrecognized or conflicting settings stay incomplete', () => {
+  assert.equal(parseRecipe('Clarity 1\nClarity 2').values.Clarity, undefined)
+  assert.deepEqual(missing({ ...recipe.values, Color: '12', ShadowTone: '1.2' }), [
+    'ShadowTone',
+    'Color',
+  ])
+  assert.equal(parseRecipe('White Balance: 5400K, +3 Red & -4 Blue').values.WBColorTemp, '5400')
+})
+test('extract a table from a single article without site heading or comments', () => {
+  const data = web.extract(
+    '<h1>Blog</h1><article><h2 class="entry-title">Field notes — X</h2><table><tr><td>Film Simulation</td><td>Acros Yellow Filter</td></tr><tr><td>Grain Effect</td><td>Off</td></tr></table><aside>bad</aside></article>',
+  )
+  assert.equal(data.name, 'Field notes')
+  assert.equal(parseRecipe(data.text).values.FilmSimulation, 'Acros Yellow Filter')
+  assert.ok(!data.text.includes('bad'))
+})
+test('single recipe required', () =>
+  assert.throws(() => web.extract('<article>first</article><article>second</article>')))
+test('reject unrelated links and insecure redirects', () => {
+  for (const url of [
+    'http://film.recipes',
+    'https://film.recipes.bad.example',
+    'https://user@film.recipes',
+    'https://localhost',
+  ])
+    assert.throws(() => web.validateURL(url))
+})
+test('template round trip preserves other metadata', () => {
+  const result = generate(xml, recipe)
+  assert.equal(profileInfo(result).label, recipe.name)
+  assert.match(result, /<Keep>original<\/Keep>/)
+  assert.match(result, /<FilmSimulation>Classic<\/FilmSimulation>/)
+  assert.match(result, /<HighlightTone>-1.5<\/HighlightTone>/)
+})
+test('reject unknown formats, unsafe names and wrong model', () => {
+  assert.throws(() => generate(xml.replace('X-T5', 'X-T4'), recipe))
+  assert.throws(() => generate(xml, { ...recipe, name: '../test' }))
+  assert.throws(() => generate(xml.replace('<Color>0</Color>', ''), recipe))
+  assert.throws(() =>
+    generate(xml, { ...recipe, values: { ...recipe.values, FilmSimulation: 'Reala Ace' } }),
+  )
+})
+test('discover and install a new file without changing existing files', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'myfuji-test-'))
+  const sample = path.join(dir, 'reference.FP1')
+  const output = path.join(dir, 'MyFuji - Local 100.FP1')
+  t.after(() => {
+    for (const file of [sample, output]) if (fs.existsSync(file)) fs.unlinkSync(file)
+    fs.rmdirSync(dir)
+  })
+  fs.writeFileSync(sample, xml)
+  install(sample, recipe)
+  assert.equal(findProfiles([dir]).length, 2)
+  assert.throws(() => install(sample, recipe), { code: 'EEXIST' })
+  assert.equal(fs.readFileSync(sample, 'utf8'), xml)
+})

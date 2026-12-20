@@ -1,28 +1,29 @@
-# MyFujiProject
+# MyFuji
 
-MyFujiProject is a planned desktop app for importing film simulation recipes in batches into **FUJIFILM X RAW STUDIO’s local User Profiles**. The goal is to try different looks on your RAW photos without entering each recipe by hand or changing your camera’s custom settings.
+**Made by [Kayky](https://github.com/notkayky)** · Windows x64 prototype
 
-**Status** — Planning. This repository contains project setup only. There’s no importer to download yet.
+MyFuji turns a recipe link or a block of settings into an editable, local film recipe library for FUJIFILM X RAW STUDIO. It works with profile files on the computer and never connects to a camera.
 
-## How it will work
+## Try it
 
-1. Select a batch of recipes and choose your camera model.
-2. Review unsupported settings and duplicate profiles before importing.
-3. Install compatible recipes in X RAW STUDIO’s local profile folder. Existing profiles will be left untouched.
-4. Open X RAW STUDIO and choose a recipe from User Profiles to try it on a RAW photo.
+Use Node.js 24 and npm on Windows. From the project folder run `npm ci`, then `npm start`. Run `npm test` for the offline test suite. Run `npm run package:win` to build the portable app in `release/MyFuji-win32-x64`. Keep the executable and its supporting files together.
 
-## What stays on your computer
+1. Paste a public article URL from **Fuji X Weekly** or **Film Recipes** and click **Extract**. For other sources, use **Paste text** or **Create manually**.
+2. Check each extracted value against the original. Save incomplete recipes to finish later. The article text is retained for reference. ISO and exposure advice are shooting notes.
+3. Choose a cover, assign a collection, or favorite a recipe. Imported recipes start with a film-box illustration. Starter photos are illustrative, not previews of the RAW conversion.
+4. To prepare a profile, save a neutral X-T5 User Profile in X RAW STUDIO. Close X RAW STUDIO, open MyFuji settings, and refresh or select the profile folder. Pick the reference to use for other conversion options.
+5. Use **Save & install** or select multiple recipes with the checkbox in the toolbar. After confirming, reopen X RAW STUDIO and check the new profiles. Existing files are never overwritten. Removing a library item leaves the FP1 file alone.
 
-You’ll be able to import recipes with the camera disconnected. MyFujiProject will work with local files only. It won’t communicate with the camera over USB or Bluetooth, write to custom settings such as C1–C7, or modify firmware.
+## Testing and limits
 
-For RAW conversion, connect your camera to Fujifilm’s [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/). Fujifilm’s software handles the camera connection and image processing.
+I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. MyFuji’s generated profiles still need end-to-end testing with that camera and a real X-T5 template. The offline tests use synthetic XML.
 
-## Camera testing
+Experimental FP1 generation currently accepts only X-T5 templates with the expected fields, Classic Chrome, Provia, Astia or Velvia, fixed DR, and Auto, Daylight, Shade or Kelvin white balance. Other recipes can still be saved. Some sites vary their formatting or publish several recipes per page. Always check the extracted values.
 
-I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. The first development milestone is to verify that X RAW STUDIO recognizes a batch of generated X-T5 profiles and applies their settings correctly. Other [supported camera models](https://www.fujifilm-x.com/global/support/compatibility/software/x-raw-studio/) will need separate checks.
+The app detects the Windows installation, including its Desktop shortcut, and scans local FP1 folders. MyFuji stores the library in local app storage and saves selected cover copies under the app’s user data directory. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
 
-## Working with camera data
+For conversion, [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/) handles camera communication and RAW processing. MyFuji is independent of Fujifilm.
 
-Keep personal photos and original X RAW STUDIO profiles in `local-data/`. Use synthetic or sanitized fixtures for tests. Check for camera identifiers, file paths and personal metadata before sharing examples.
+## Assets and development
 
-This project is independent of Fujifilm.
+The app uses Electron, React and Vite. [Photo sources](public/photos/credits.md) are from [Unsplash](https://unsplash.com/license). Font, icon and React notices are in [public/licenses](public/licenses). Keep personal photos, original profiles and private recipe data in the ignored `local-data/` folder. Use synthetic fixtures for tests.
