@@ -2,13 +2,25 @@
 
 *Film Recipe Studio*
 
-**Made by [Kayky](https://github.com/notkayky)** · Windows x64 prototype
+**Made by [Kayky](https://github.com/notkayky)** · Windows and macOS · [Preview downloads](https://github.com/notkayky/Kaychrome/releases)
 
 Kaychrome turns a recipe link or a block of settings into an editable, local film recipe library for FUJIFILM X RAW STUDIO. It works with profile files on the computer and never connects to a camera.
 
-## Try it
+![Kaychrome in dark mode with the example recipe library](docs/kaychrome.png)
 
-Use Node.js 24 and npm on Windows. From the project folder run `npm ci`, then `npm start`. Run `npm test` for the offline test suite. Run `npm run package:win` to build the portable app in `release/Kaychrome-win32-x64`. Keep the executable and its supporting files together.
+## Download the preview
+
+Choose the ZIP matching your computer from [GitHub Releases](https://github.com/notkayky/Kaychrome/releases). This preview has no verified publisher signature. The Mac builds use ad hoc signatures and have not been notarized by Apple. Your operating system may warn or block launch.
+
+| Computer | Archive | After extracting |
+| --- | --- | --- |
+| Windows x64 | `Kaychrome-Windows-x64.zip` | Keep the folder together and open `Kaychrome.exe`. |
+| Mac with Apple silicon | `Kaychrome-macOS-Apple-Silicon.zip` | Move `Kaychrome.app` to Applications. |
+| Mac with an Intel processor | `Kaychrome-macOS-Intel.zip` | Move `Kaychrome.app` to Applications. |
+
+**Profile generation is experimental.** Verify every generated profile in X RAW STUDIO before using it. A matching X-T5 template is required for installation. The local recipe library works without a camera.
+
+## Import a recipe
 
 1. Paste a public article URL from **Fuji X Weekly** or **Film Recipes** and click **Import**. For other sources, use **Paste text** or **New recipe**.
 2. Check each extracted value against the original. Save incomplete recipes to finish later. The article text is retained for reference. ISO and exposure advice are shooting notes.
@@ -26,10 +38,12 @@ I tested the X RAW STUDIO workflow with my **Fujifilm X-T5**. Kaychrome’s gene
 
 Experimental FP1 generation currently accepts only X-T5 templates with the expected fields, Classic Chrome, Provia, Astia or Velvia, fixed DR, and Auto, Daylight, Shade or Kelvin white balance. Other recipes can still be saved. Some sites vary their formatting or publish several recipes per page. Always check the extracted values.
 
-The app detects the Windows installation, including its Desktop shortcut, and scans local FP1 folders. Kaychrome stores the library in local app storage and saves selected cover copies under the app’s user data directory. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
+Kaychrome checks Program Files and Desktop shortcuts on Windows and Applications folders on macOS. It scans local FP1 folders and saves recipes and cover copies in local app storage. URL extraction makes a network request to the selected source. No account is needed. There is no cloud backup. Keep important original settings and profiles separately.
 
 For conversion, [X RAW STUDIO](https://www.fujifilm-x.com/global/support/download/software/x-raw-studio/) handles camera communication and RAW processing. Kaychrome is independent of Fujifilm.
 
 ## Assets and development
+
+Use Node.js 24 and npm. From the project folder run `npm ci`, then `npm start`. Run `npm test` for the unit tests and `npm run test:ui` for an isolated UI test. Use `npm run package:win` on Windows or `npm run package:mac` on macOS. Mac builds target the architecture of the local Node installation.
 
 The app uses Electron, React and Vite. [Photo sources](public/photos/credits.md) are from [Unsplash](https://unsplash.com/license). Font, icon and React notices are in [public/licenses](public/licenses). Keep personal photos, original profiles and private recipe data in the ignored `local-data/` folder. Use synthetic fixtures for tests.

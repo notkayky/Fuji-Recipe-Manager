@@ -705,7 +705,7 @@ function App() {
                   <X />
                 </button>
               ) : (
-                <kbd>Ctrl K</kbd>
+                <kbd>{navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K'}</kbd>
               )}
             </div>
           )}

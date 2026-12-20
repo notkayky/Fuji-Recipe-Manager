@@ -9,8 +9,13 @@ if (fs.existsSync(path.join(legacyData, 'Local Storage'))) {
   app.setPath('userData', legacyData)
   app.setPath('sessionData', legacyData)
 }
-const root = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'com.fujifilm.denji')
-const roots = ['X_RAW_STUDIO', 'X RAW STUDIO'].map((p) => path.join(root, p))
+const { studioLocations } = require('./locations.cjs')
+const { roots, executables } = studioLocations(
+  process.platform,
+  process.env,
+  app.getPath('appData'),
+  app.getPath('home'),
+)
 const config = path.join(app.getPath('userData'), 'profile-folder.json')
 let selected
 try {
@@ -26,16 +31,15 @@ app.on('second-instance', () => {
 })
 function detect() {
   const exe = 'FUJIFILM_X_RAW_STUDIO.exe'
-  const candidates = [process.env.ProgramFiles, process.env['ProgramFiles(x86)']]
-    .filter(Boolean)
-    .map((p) => path.join(p, 'FUJIFILM X RAW STUDIO', exe))
-  for (const folder of [app.getPath('desktop'), path.join(process.env.PUBLIC || '', 'Desktop')]) {
-    try {
-      const shortcut = shell.readShortcutLink(path.join(folder, 'FUJIFILM X RAW STUDIO.lnk'))
-      if (path.basename(shortcut.target).toLowerCase() === exe.toLowerCase())
-        candidates.push(shortcut.target)
-    } catch {}
-  }
+  const candidates = [...executables]
+  if (process.platform === 'win32')
+    for (const folder of [app.getPath('desktop'), path.join(process.env.PUBLIC || '', 'Desktop')]) {
+      try {
+        const shortcut = shell.readShortcutLink(path.join(folder, 'FUJIFILM X RAW STUDIO.lnk'))
+        if (path.basename(shortcut.target).toLowerCase() === exe.toLowerCase())
+          candidates.push(shortcut.target)
+      } catch {}
+    }
   profiles = engine.findProfiles(selected ? [selected] : roots)
   return { exe: candidates.find((p) => fs.existsSync(p)), folder: selected || roots[0], profiles }
 }
@@ -102,7 +106,7 @@ app.whenReady().then(async () => {
     const current = detect()
     const base = profiles.find((p) => p.file === file && p.device === 'X-T5')
     if (!base || !current.exe || !Array.isArray(recipes) || !recipes.length)
-      return { error: 'Choose an existing X-T5 profile on this PC.' }
+      return { error: 'Choose an existing X-T5 profile on this computer.' }
     const result = await dialog.showMessageBox(window, {
       type: 'question',
       buttons: ['Cancel', 'Install profiles'],
@@ -139,7 +143,7 @@ app.whenReady().then(async () => {
     height: 890,
     minWidth: 860,
     minHeight: 620,
-    icon: path.join(__dirname, '../dist/kaychrome.ico'),
+    ...(process.platform === 'win32' ? { icon: path.join(__dirname, '../dist/kaychrome.ico') } : {}),
     backgroundColor: '#1a1b1b',
     autoHideMenuBar: true,
     webPreferences: {
@@ -149,7 +153,7 @@ app.whenReady().then(async () => {
       nodeIntegration: false,
     },
   })
-  window.removeMenu()
+  if (process.platform !== 'darwin') window.removeMenu()
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (e) => e.preventDefault())
   window.webContents.session.setPermissionRequestHandler((_, __, cb) => cb(false))
